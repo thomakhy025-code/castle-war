@@ -1,0 +1,7 @@
+.godot/
+*.translation
+export.cfg
+export_presets.cfg
+.import/
+tests/.chrome-profile/
+tools/trace-*.txt

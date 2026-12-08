@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Castle War — Glory Siege</title>
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <div id="menu" class="screen">
+    <p class="eyebrow">Mode 1 of 3</p>
+    <h1>Castle War</h1>
+    <p class="zh">光榮堅守 · 要塞圍城式守城</p>
+    <p class="lead">The first mode is the siege itself. Hold the keep for ten days. Hire companies, not champions, and spend the rest on walls, gates, tar, stakes, and towers. A crowd is a tactic. So is a gap with pikes standing in it.</p>
+    <p id="roster-line" class="meta"></p>
+    <div class="modes">
+      <article class="card on">
+        <h2>Glory Siege <span>光榮堅守</span></h2>
+        <p>Ten dawns. Each one sends a larger army from the west, then the north, then the south. You win if the keep and Arthur are both standing at the end.</p>
+        <ul>
+          <li>18 soldiers to hire, from peasants up to Arthur</li>
+          <li>17 enemy kinds, including rams, catapults, and a warlord</li>
+          <li>16 defenses: wood, stone, iron, tar, spikes, towers</li>
+        </ul>
+        <button id="play-glory" type="button">Enter the siege</button>
+      </article>
+      <article class="card locked">
+        <h2>Story Campaign</h2>
+        <p>Scripted maps, one siege at a time. It uses this same field once Glory Siege is the mode you already know.</p>
+        <span class="lock">After this mode</span>
+      </article>
+      <article class="card locked">
+        <h2>Crusade</h2>
+        <p>Leave the fortress and fight on the road. Same soldiers, no keep to hide behind.</p>
+        <span class="lock">After this mode</span>
+      </article>
+    </div>
+  </div>
+
+  <div id="play" class="screen hidden">
+    <header class="bar">
+      <div class="brand">Castle War</div>
+      <div class="stat"><b id="hud-day">1/10</b><span>day</span></div>
+      <div class="stat gold"><b id="hud-gold">900</b><span>gold</span></div>
+      <div class="stat"><b id="hud-keep">3000</b><span>keep</span></div>
+      <div class="stat ally"><b id="hud-ally">0</b><span>defenders</span></div>
+      <div class="stat foe"><b id="hud-foe">0</b><span>attackers</span></div>
+      <div class="stat"><b id="hud-mats">0</b><span>defenses</span></div>
+      <div class="spacer"></div>
+      <button id="btn-start" type="button">Start day</button>
+      <button id="btn-pause" type="button">Pause</button>
+      <div class="speeds">
+        <button type="button" data-speed="1">1×</button>
+        <button type="button" data-speed="2">2×</button>
+        <button type="button" data-speed="3">3×</button>
+      </div>
+      <button id="btn-menu" type="button">Modes</button>
+    </header>
+    <div class="stage">
+      <div class="fieldwrap">
+        <canvas id="field" aria-label="Siege field"></canvas>
+      </div>
+      <aside>
+        <p id="hint"></p>
+        <div id="preview"></div>
+        <div class="controls">
+          <button type="button" data-mult="1" class="on">Hire ×1</button>
+          <button type="button" data-mult="5">Hire ×5</button>
+          <button type="button" data-mult="10">Hire ×10</button>
+        </div>
+        <div class="tabs">
+          <button type="button" data-tab="hire" class="on">Soldiers</button>
+          <button type="button" data-tab="defend">Defenses</button>
+          <button type="button" data-tab="foes">Foes</button>
+        </div>
+        <div id="catalog"></div>
+        <div id="detail">
+          <h3 id="detail-name">Palisade</h3>
+          <p id="detail-note"></p>
+          <p id="detail-stats"></p>
+        </div>
+        <p class="help">Drag walls, tar, and traps. Click to hire the company under the cursor. Right-click sells. Space starts the day, and pauses once it has started. You can still build while time is stopped.</p>
+      </aside>
+    </div>
+  </div>
+
+  <div id="end" class="end hidden">
+    <div class="sheet">
+      <h2 id="end-title">The defense fails</h2>
+      <p id="end-copy"></p>
+      <ul id="end-stats"></ul>
+      <div class="row">
+        <button id="end-again" type="button">Fight again</button>
+        <button id="end-menu" type="button">Modes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
