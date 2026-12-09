@@ -28,14 +28,23 @@
     return g;
   }
 
+  function metal(c, t, freq, dur, peak) {
+    const osc = c.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    osc.connect(burst(c, t, dur, peak));
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
   function hit() {
     const c = ac();
     if (!c) return;
     const t = c.currentTime;
     if (t - last.hit < 0.055) return;
     last.hit = t;
-    const pitch = 0.9 + Math.random() * 0.18;
-    const frames = Math.floor(c.sampleRate * 0.045);
+    const pitch = 0.92 + Math.random() * 0.16;
+    const frames = Math.floor(c.sampleRate * 0.018);
     const buffer = c.createBuffer(1, frames, c.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < frames; i++) {
@@ -44,29 +53,18 @@
     const noise = c.createBufferSource();
     noise.buffer = buffer;
     const band = c.createBiquadFilter();
-    band.type = 'bandpass';
-    band.frequency.value = 1600 * pitch;
-    band.Q.value = 0.6;
+    band.type = 'highpass';
+    band.frequency.value = 2400 * pitch;
     noise.connect(band);
-    band.connect(burst(c, t, 0.05, 0.5));
+    band.connect(burst(c, t, 0.02, 0.45));
     noise.start(t);
-    noise.stop(t + 0.05);
+    noise.stop(t + 0.02);
 
-    const body = c.createOscillator();
-    body.type = 'triangle';
-    body.frequency.setValueAtTime(190 * pitch, t);
-    body.frequency.exponentialRampToValueAtTime(62 * pitch, t + 0.1);
-    body.connect(burst(c, t, 0.11, 0.42));
-    body.start(t);
-    body.stop(t + 0.12);
-
-    const ring = c.createOscillator();
-    ring.type = 'square';
-    ring.frequency.setValueAtTime(920 * pitch, t);
-    ring.frequency.exponentialRampToValueAtTime(240 * pitch, t + 0.05);
-    ring.connect(burst(c, t, 0.045, 0.12));
-    ring.start(t);
-    ring.stop(t + 0.05);
+    const f = 740 * pitch;
+    metal(c, t, f, 0.2, 0.28);
+    metal(c, t, f * 2.07, 0.14, 0.18);
+    metal(c, t, f * 2.91, 0.1, 0.13);
+    metal(c, t, f * 4.23, 0.07, 0.08);
   }
 
   function shot() {

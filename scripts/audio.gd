@@ -85,11 +85,14 @@ static func _noise(t: float, salt: float) -> float:
 
 
 static func _hit_stream() -> AudioStreamWAV:
-	return _wav(0.12, func(t: float) -> float:
-		var click := _noise(t, 1.0) * exp(-t * 70.0)
-		var body := sin(TAU * 170.0 * t) * exp(-t * 16.0)
-		var ring := sin(TAU * 860.0 * t) * exp(-t * 42.0)
-		return (click * 0.42 + body * 0.48 + ring * 0.22) * 0.9
+	return _wav(0.22, func(t: float) -> float:
+		var click := _noise(t, 1.0) * exp(-t * 180.0)
+		var f := 740.0
+		var a := sin(TAU * f * t) * exp(-t * 8.0)
+		var b := sin(TAU * f * 2.07 * t) * exp(-t * 12.0)
+		var c := sin(TAU * f * 2.91 * t) * exp(-t * 16.0)
+		var d := sin(TAU * f * 4.23 * t) * exp(-t * 22.0)
+		return (click * 0.35 + a * 0.34 + b * 0.2 + c * 0.14 + d * 0.08) * 0.95
 	)
 
 
