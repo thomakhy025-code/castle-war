@@ -507,7 +507,7 @@ func _write_preview() -> void:
 		var mark := CastleFigures.Mark.new()
 		mark.def = def
 		mark.facing = 1.0
-		mark.draw_scale = 0.58
+		mark.draw_scale = 1.45
 		mark.box = Vector2(22, 22)
 		row.add_child(mark)
 		var line := _label("%d %s %s    %s%s" % [int(group.count), str(def.name), str(def.zh), str(group.side), delay], 12, Color("f3e6cf"))

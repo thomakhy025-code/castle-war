@@ -72,7 +72,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, css, css);
       if (def && root.CastleFigures.known(def.id)) {
-        root.CastleFigures.draw(ctx, def, css * 0.5, css * 0.6, scale, 1, 0);
+        root.CastleFigures.draw(ctx, def, css * 0.28, css * 0.64, scale, 1, 0);
       } else if (def && def.color) {
         ctx.fillStyle = def.color;
         ctx.fillRect(css * 0.28, css * 0.28, css * 0.44, css * 0.44);
@@ -91,11 +91,11 @@
       canvas.height = Math.round(112 * dpr);
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = '#12100d';
+      ctx.fillStyle = '#7eaf4a';
       ctx.fillRect(0, 0, 180, 112);
-      ctx.fillStyle = '#243028';
-      ctx.fillRect(0, 96, 180, 16);
-      root.CastleFigures.draw(ctx, def, 64, 78, 3.35, 1, 0);
+      ctx.fillStyle = '#6a9840';
+      ctx.fillRect(0, 90, 180, 22);
+      root.CastleFigures.draw(ctx, def, 62, 68, 4.6, 1, 0);
     }
 
     function addTool(kind, id, def) {
@@ -128,7 +128,7 @@
       btn.appendChild(name);
       btn.appendChild(costEl);
       btn.appendChild(badge);
-      paintMark(mark, def, 28, 0.82);
+      paintMark(mark, def, 28, 1.85);
       btn.addEventListener('click', function () {
         ui.tool = { type: kind, id: id };
         showDetail(def);
@@ -162,7 +162,7 @@
       row.appendChild(name);
       row.appendChild(costEl);
       row.appendChild(badge);
-      paintMark(mark, def, 28, 0.82);
+      paintMark(mark, def, 28, 1.85);
       row.addEventListener('click', function () { showDetail(def); });
       catalog.appendChild(row);
     }
@@ -263,7 +263,7 @@
         const left = document.createElement('span');
         const mark = document.createElement('canvas');
         mark.className = 'mark';
-        paintMark(mark, def, 22, 0.62);
+        paintMark(mark, def, 22, 1.45);
         left.appendChild(mark);
         left.appendChild(document.createTextNode(g.count + ' ' + def.name + ' ' + def.zh));
         const right = document.createElement('span');
