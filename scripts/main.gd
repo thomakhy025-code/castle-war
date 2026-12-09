@@ -20,6 +20,7 @@ var field: CastleField
 var hint: Label
 var preview: VBoxContainer
 var catalog: VBoxContainer
+var detail_portrait: CastleFigures.Portrait
 var detail_name: Label
 var detail_note: Label
 var detail_stats: Label
@@ -272,6 +273,9 @@ func _build_side() -> Control:
 	catalog = VBoxContainer.new()
 	catalog.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(catalog)
+	detail_portrait = CastleFigures.Portrait.new()
+	detail_portrait.visible = false
+	side.add_child(detail_portrait)
 	detail_name = _label("Palisade", 16, Color("f3e6cf"))
 	detail_note = _label("", 13, Color("b5a48c"))
 	detail_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -498,8 +502,18 @@ func _write_preview() -> void:
 		var delay := ""
 		if group.has("delay") and group.delay != null and float(group.delay) > 0.0:
 			delay = " +%ss" % str(group.delay)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		var mark := CastleFigures.Mark.new()
+		mark.def = def
+		mark.facing = 1.0
+		mark.draw_scale = 0.58
+		mark.box = Vector2(22, 22)
+		row.add_child(mark)
 		var line := _label("%d %s %s    %s%s" % [int(group.count), str(def.name), str(def.zh), str(group.side), delay], 12, Color("f3e6cf"))
-		preview.add_child(line)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(line)
+		preview.add_child(row)
 
 
 func _build_catalog() -> void:
@@ -534,21 +548,40 @@ func _build_catalog() -> void:
 			if str(def3.group) != group3:
 				group3 = str(def3.group)
 				catalog.add_child(_label(group3, 12, Color("e6c36a")))
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 4)
+			row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(_figure(def3))
 			var button := Button.new()
 			button.text = _row_text(def3, "%d hp" % int(def3.hp), "")
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_paint(button)
 			button.pressed.connect(_show_detail.bind(def3))
-			catalog.add_child(button)
+			row.add_child(button)
+			catalog.add_child(row)
+
+
+func _figure(def: Dictionary) -> Control:
+	var mark := CastleFigures.Mark.new()
+	mark.def = def
+	mark.facing = 1.0
+	return mark
 
 
 func _add_entry(kind: String, id: String, def: Dictionary, cost: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_figure(def))
 	var button := Button.new()
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.text = _row_text(def, cost, "")
 	_paint(button)
 	button.pressed.connect(_select_tool.bind(kind, id, def))
-	catalog.add_child(button)
+	row.add_child(button)
+	catalog.add_child(row)
 	entries.append({"button": button, "kind": kind, "id": id, "def": def, "cost": cost})
 
 
@@ -568,6 +601,8 @@ func _show_detail(def: Dictionary) -> void:
 	detail_name.text = "%s  %s" % [str(def.name), str(def.get("zh", ""))]
 	detail_note.text = str(def.get("note", ""))
 	detail_stats.text = _stat_line(def)
+	if detail_portrait != null:
+		detail_portrait.show_def(def)
 
 
 func _stat_line(def: Dictionary) -> String:

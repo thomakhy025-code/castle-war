@@ -5,29 +5,6 @@
   const COLS = root.CastleWar.COLS;
   const ROWS = root.CastleWar.ROWS;
 
-  function addToken(ctx, u) {
-    const r = u.def.radius + (u.def.hero ? 3 : 0) + (u.def.boss ? 4 : 0);
-    const x = u.x;
-    const y = u.y;
-    if (u.shape === 'diamond') {
-      ctx.moveTo(x, y - r);
-      ctx.lineTo(x + r, y);
-      ctx.lineTo(x, y + r);
-      ctx.lineTo(x - r, y);
-      ctx.closePath();
-    } else if (u.shape === 'triangle') {
-      ctx.moveTo(x, y - r);
-      ctx.lineTo(x + r, y + r * 0.85);
-      ctx.lineTo(x - r, y + r * 0.85);
-      ctx.closePath();
-    } else if (u.shape === 'square') {
-      ctx.rect(x - r, y - r, r * 2, r * 2);
-    } else {
-      ctx.moveTo(x + r, y);
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-    }
-  }
-
   function drawBuildings(ctx, game) {
     for (let i = 0; i < game.buildings.length; i++) {
       const b = game.buildings[i];
@@ -110,34 +87,18 @@
   }
 
   function drawUnits(ctx, units) {
-    const buckets = Object.create(null);
-    const flashes = [];
+    const list = [];
     for (let i = 0; i < units.length; i++) {
-      const u = units[i];
-      if (!u.alive) continue;
-      const key = u.shape + '|' + u.def.color + '|' + u.team;
-      let list = buckets[key];
-      if (!list) buckets[key] = list = [];
-      list.push(u);
-      if (u.hitFlash > 0) flashes.push(u);
+      if (units[i].alive) list.push(units[i]);
     }
-    const keys = Object.keys(buckets);
-    for (let k = 0; k < keys.length; k++) {
-      const list = buckets[keys[k]];
-      const sample = list[0];
-      ctx.beginPath();
-      for (let i = 0; i < list.length; i++) addToken(ctx, list[i]);
-      ctx.fillStyle = sample.def.color;
-      ctx.fill();
-      ctx.lineWidth = sample.def.hero || sample.def.boss ? 2 : 1;
-      ctx.strokeStyle = sample.team === 'ally' ? '#e7f2ff' : '#4a120e';
-      ctx.stroke();
-    }
-    if (flashes.length) {
-      ctx.beginPath();
-      for (let i = 0; i < flashes.length; i++) addToken(ctx, flashes[i]);
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.fill();
+    list.sort(function (a, b) { return a.y - b.y; });
+    for (let i = 0; i < list.length; i++) {
+      const u = list[i];
+      let scale = u.def.radius / 5;
+      if (u.def.hero) scale *= 1.08;
+      if (u.def.boss) scale *= 1.05;
+      const face = u.team === 'ally' ? -1 : 1;
+      root.CastleFigures.draw(ctx, u.def, u.x, u.y, scale, face, u.hitFlash > 0 ? 0.62 : 0);
     }
   }
 

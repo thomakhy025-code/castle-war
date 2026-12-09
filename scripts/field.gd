@@ -96,9 +96,13 @@ func _draw_world() -> void:
 	for b in game.buildings:
 		if b.alive:
 			_draw_building(b)
+	var living: Array = []
 	for u in game.units:
 		if u.alive:
-			_draw_unit(u)
+			living.append(u)
+	living.sort_custom(func(a, b): return a.y < b.y)
+	for u in living:
+		_draw_unit(u)
 	for s in game.shots:
 		if s.alive:
 			_draw_shot(s)
@@ -166,32 +170,14 @@ func _bar(x: float, y: float, w: float, h: float, frac: float) -> void:
 
 
 func _draw_unit(u) -> void:
-	var r := float(u.def.radius)
-	if bool(u.def.hero):
-		r += 3.0
-	if bool(u.def.boss):
-		r += 4.0
-	var p := Vector2(u.x, u.y)
-	var col := _col(u.def.color)
-	if u.hit_flash > 0.0:
-		col = col.lerp(Color.WHITE, 0.65)
-	var pts := PackedVector2Array()
-	if u.shape == "diamond":
-		pts = PackedVector2Array([p + Vector2(0, -r), p + Vector2(r, 0), p + Vector2(0, r), p + Vector2(-r, 0)])
-	elif u.shape == "triangle":
-		pts = PackedVector2Array([p + Vector2(0, -r), p + Vector2(r, r * 0.85), p + Vector2(-r, r * 0.85)])
-	elif u.shape == "square":
-		draw_rect(Rect2(p.x - r, p.y - r, r * 2, r * 2), col)
-		draw_rect(Rect2(p.x - r, p.y - r, r * 2, r * 2), Color("e7f2ff") if u.team == "ally" else Color("4a120e"), false, 1.0)
-		return
-	else:
-		draw_circle(p, r, col)
-		draw_arc(p, r, 0, TAU, 16, Color("e7f2ff") if u.team == "ally" else Color("4a120e"), 1.0)
-		return
-	draw_colored_polygon(pts, col)
-	var outline := Color("e7f2ff") if u.team == "ally" else Color("4a120e")
-	for i in pts.size():
-		draw_line(pts[i], pts[(i + 1) % pts.size()], outline, 1.2 if bool(u.def.hero) or bool(u.def.boss) else 1.0)
+	var scale := float(u.def.radius) / 5.0
+	if bool(u.def.get("hero", false)):
+		scale *= 1.08
+	if bool(u.def.get("boss", false)):
+		scale *= 1.05
+	var face := -1.0 if str(u.team) == "ally" else 1.0
+	var flash := 0.62 if u.hit_flash > 0.0 else 0.0
+	CastleFigures.draw_on(self, u.def, Vector2(u.x, u.y), scale, face, flash)
 
 
 func _draw_shot(s) -> void:

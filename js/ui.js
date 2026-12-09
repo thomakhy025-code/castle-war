@@ -62,6 +62,42 @@
       catalog.appendChild(h);
     }
 
+    function paintMark(canvas, def, css, scale) {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.style.width = css + 'px';
+      canvas.style.height = css + 'px';
+      canvas.width = Math.round(css * dpr);
+      canvas.height = Math.round(css * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, css, css);
+      if (def && root.CastleFigures.known(def.id)) {
+        root.CastleFigures.draw(ctx, def, css * 0.5, css * 0.6, scale, 1, 0);
+      } else if (def && def.color) {
+        ctx.fillStyle = def.color;
+        ctx.fillRect(css * 0.28, css * 0.28, css * 0.44, css * 0.44);
+      }
+    }
+
+    function paintPortrait(def) {
+      const canvas = document.getElementById('detail-figure');
+      if (!def || !root.CastleFigures.known(def.id)) {
+        canvas.hidden = true;
+        return;
+      }
+      canvas.hidden = false;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(180 * dpr);
+      canvas.height = Math.round(112 * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#12100d';
+      ctx.fillRect(0, 0, 180, 112);
+      ctx.fillStyle = '#243028';
+      ctx.fillRect(0, 96, 180, 16);
+      root.CastleFigures.draw(ctx, def, 64, 78, 3.35, 1, 0);
+    }
+
     function addTool(kind, id, def) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -71,32 +107,62 @@
       const cost = (kind === 'repair' || kind === 'sell')
         ? ''
         : (def.cost > 0 ? String(def.cost) : (def.unique ? '—' : '0'));
-      btn.innerHTML =
-        '<i class="swatch"></i>' +
-        '<span><span class="nm"></span><span class="zh"></span></span>' +
-        '<span class="cost"></span>' +
-        '<span class="badge">0</span>';
-      btn.querySelector('.swatch').style.background = def.color;
-      btn.querySelector('.nm').textContent = def.name;
-      btn.querySelector('.zh').textContent = def.zh;
-      btn.querySelector('.cost').textContent = cost;
+      const mark = document.createElement('canvas');
+      mark.className = 'mark';
+      const name = document.createElement('span');
+      const nm = document.createElement('span');
+      nm.className = 'nm';
+      nm.textContent = def.name;
+      const zh = document.createElement('span');
+      zh.className = 'zh';
+      zh.textContent = def.zh || '';
+      name.appendChild(nm);
+      name.appendChild(zh);
+      const costEl = document.createElement('span');
+      costEl.className = 'cost';
+      costEl.textContent = cost;
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = '0';
+      btn.appendChild(mark);
+      btn.appendChild(name);
+      btn.appendChild(costEl);
+      btn.appendChild(badge);
+      paintMark(mark, def, 28, 0.82);
       btn.addEventListener('click', function () {
         ui.tool = { type: kind, id: id };
         showDetail(def);
         markTools();
       });
       catalog.appendChild(btn);
-      ui.buttons.push({ btn: btn, kind: kind, id: id, def: def, badge: btn.querySelector('.badge') });
+      ui.buttons.push({ btn: btn, kind: kind, id: id, def: def, badge: badge });
     }
 
     function addFoe(def) {
       const row = document.createElement('div');
       row.className = 'tool';
-      row.innerHTML = '<i class="swatch"></i><span><span class="nm"></span><span class="zh"></span></span><span class="cost"></span><span class="badge"> </span>';
-      row.querySelector('.swatch').style.background = def.color;
-      row.querySelector('.nm').textContent = def.name;
-      row.querySelector('.zh').textContent = def.zh;
-      row.querySelector('.cost').textContent = def.hp + ' hp';
+      const mark = document.createElement('canvas');
+      mark.className = 'mark';
+      const name = document.createElement('span');
+      const nm = document.createElement('span');
+      nm.className = 'nm';
+      nm.textContent = def.name;
+      const zh = document.createElement('span');
+      zh.className = 'zh';
+      zh.textContent = def.zh || '';
+      name.appendChild(nm);
+      name.appendChild(zh);
+      const costEl = document.createElement('span');
+      costEl.className = 'cost';
+      costEl.textContent = def.hp + ' hp';
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = ' ';
+      row.appendChild(mark);
+      row.appendChild(name);
+      row.appendChild(costEl);
+      row.appendChild(badge);
+      paintMark(mark, def, 28, 0.82);
       row.addEventListener('click', function () { showDetail(def); });
       catalog.appendChild(row);
     }
@@ -157,6 +223,7 @@
       detailName.textContent = def.name + '  ' + (def.zh || '');
       detailNote.textContent = def.note || '';
       detailStats.textContent = statLine(def);
+      paintPortrait(def);
     }
 
     function markTools() {
@@ -194,9 +261,10 @@
         const row = document.createElement('div');
         row.className = 'wave';
         const left = document.createElement('span');
-        const sw = document.createElement('i');
-        sw.style.background = def.color;
-        left.appendChild(sw);
+        const mark = document.createElement('canvas');
+        mark.className = 'mark';
+        paintMark(mark, def, 22, 0.62);
+        left.appendChild(mark);
         left.appendChild(document.createTextNode(g.count + ' ' + def.name + ' ' + def.zh));
         const right = document.createElement('span');
         right.textContent = (SIDES[g.side] || g.side) + (g.delay ? ' +' + g.delay + 's' : '');
