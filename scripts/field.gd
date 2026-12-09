@@ -360,7 +360,7 @@ func _draw_unit(u) -> void:
 		scale *= 1.05
 	var face := -1.0 if str(u.team) == "ally" else 1.0
 	var flash := 0.62 if u.hit_flash > 0.0 else 0.0
-	CastleFigures.draw_on(self, u.def, Vector2(u.x, u.y), scale, face, flash)
+	CastleFigures.draw_on(self, u.def, Vector2(u.x, u.y), scale, face, flash, u.swing, u.swing_kind)
 
 
 func _draw_shot(s) -> void:

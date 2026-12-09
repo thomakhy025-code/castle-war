@@ -1,6 +1,11 @@
 'use strict';
 
 (function () {
+  function arm() {
+    if (window.CastleAudio) CastleAudio.unlock();
+  }
+  window.addEventListener('pointerdown', arm);
+  window.addEventListener('keydown', arm);
   const ui = CastleUI.create(CastleWar);
   let last = performance.now();
   function frame(now) {

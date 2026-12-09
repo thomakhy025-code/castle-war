@@ -244,6 +244,8 @@
       bTarget: null,
       alive: true,
       hitFlash: 0,
+      swing: 0,
+      swingKind: 'hit',
       guard: 0,
       trapId: 0,
       shape: shapeOf(def)
@@ -989,6 +991,7 @@
     hurtBuilding(game, b, dmg);
     if (b.alive && b.def.thorns && u.def.cavalry) hurtUnit(game, u, b.def.thorns);
     u.cd = u.def.interval;
+    cueStrike(u, 'hit');
   }
 
   function followFlow(game, u, dt) {
@@ -1050,12 +1053,23 @@
     if (!extra.aim && !extra.target) extra.target = u.target;
     fire(game, u, x, y, extra);
     u.cd = u.def.interval;
+    cueStrike(u, 'shot');
   }
 
   function tryMelee(game, u, target) {
     if (u.cd > 0) return;
     hurtUnit(game, target, computeDamage(u.def, target));
     u.cd = u.def.interval;
+    cueStrike(u, 'hit');
+  }
+
+  function cueStrike(u, kind) {
+    if (u) {
+      u.swing = 0.28;
+      u.swingKind = kind;
+    }
+    const audio = root.CastleAudio;
+    if (audio && audio.play) audio.play(kind);
   }
 
   function reachOf(a, b) {
@@ -1122,6 +1136,7 @@
     if (!u.alive) return;
     u.cd -= dt;
     if (u.hitFlash > 0) u.hitFlash -= dt;
+    if (u.swing > 0) u.swing = Math.max(0, u.swing - dt);
     const inside = solidAt(game, Math.floor(u.x / TILE), Math.floor(u.y / TILE));
     if (inside && u.team === 'enemy' && inside.maxHp > 0) {
       meleeBuilding(game, u, inside, dt);
@@ -1368,6 +1383,7 @@
       def: b.def
     }, target.x, target.y, {});
     b.cd = b.def.interval;
+    cueStrike(null, 'shot');
   }
 
   function spawnPoint(game, side) {

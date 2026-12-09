@@ -67,6 +67,8 @@ class Unit:
 	var b_target
 	var alive: bool
 	var hit_flash: float
+	var swing: float
+	var swing_kind: String
 	var guard: float
 	var trap_id: int
 	var shape: String
@@ -419,6 +421,8 @@ func spawn_unit(def_id: String, x: float, y: float, team: String = ""):
 	u.b_target = null
 	u.alive = true
 	u.hit_flash = 0.0
+	u.swing = 0.0
+	u.swing_kind = "hit"
 	u.guard = 0.0
 	u.trap_id = 0
 	u.shape = _shape_of(def)
@@ -1209,6 +1213,7 @@ func _melee_building(u: Unit, b: Building, _dt: float) -> void:
 	if b.alive and float(b.def.thorns) > 0.0 and bool(u.def.cavalry):
 		_hurt_unit(u, float(b.def.thorns))
 	u.cd = float(u.def.interval)
+	_cue_strike(u, "hit")
 
 
 func _follow_flow(u: Unit, dt: float) -> void:
@@ -1270,6 +1275,7 @@ func _try_shoot(u: Unit, x: float, y: float, extra: Dictionary) -> void:
 		extra.target = u.target
 	_fire(u, x, y, extra)
 	u.cd = float(u.def.interval)
+	_cue_strike(u, "shot")
 
 
 func _try_melee(u: Unit, target) -> void:
@@ -1277,6 +1283,14 @@ func _try_melee(u: Unit, target) -> void:
 		return
 	_hurt_unit(target, _compute_damage(u.def, target))
 	u.cd = float(u.def.interval)
+	_cue_strike(u, "hit")
+
+
+func _cue_strike(u: Unit, kind: String) -> void:
+	if u != null:
+		u.swing = 0.28
+		u.swing_kind = kind
+	CastleAudio.play(kind)
 
 
 func _reach_of(a: Unit, b: Unit) -> float:
@@ -1341,6 +1355,8 @@ func _act_unit(u: Unit, dt: float) -> void:
 	u.cd -= dt
 	if u.hit_flash > 0.0:
 		u.hit_flash -= dt
+	if u.swing > 0.0:
+		u.swing = maxf(0.0, u.swing - dt)
 	var inside = _solid_at(floori(u.x / TILE), floori(u.y / TILE))
 	if inside != null and u.team == "enemy" and inside.max_hp > 0.0:
 		_melee_building(u, inside, dt)
@@ -1577,6 +1593,7 @@ func _act_building(b: Building, dt: float) -> void:
 		"def": b.def
 	}, target.x, target.y, {})
 	b.cd = float(b.def.interval)
+	_cue_strike(null, "shot")
 
 
 func _spawn_point(side: String) -> Vector2:

@@ -54,13 +54,13 @@ static func known(id: String) -> bool:
 	return LOOK.has(id)
 
 
-static func draw_on(node: CanvasItem, def: Dictionary, at: Vector2, figure_scale: float, face: float, hit: float) -> void:
+static func draw_on(node: CanvasItem, def: Dictionary, at: Vector2, figure_scale: float, face: float, hit: float, swing: float = 0.0, swing_kind: String = "") -> void:
 	var id := str(def.get("id", ""))
 	if not LOOK.has(id):
 		return
 	if _pen == null:
 		_pen = Pen.new()
-	_pen.setup(node, at, figure_scale, face, hit)
+	_pen.setup(node, at, figure_scale, face, hit, swing, swing_kind)
 	_pen.paint(def, LOOK[id])
 
 
@@ -74,22 +74,46 @@ class Pen:
 	var oy := 0.0
 	var sx := 1.0
 	var sy := 1.0
+	var rot := 0.0
+	var jab := 0.0
+	var strike := ""
 	var stack: Array = []
 
-	func setup(node: CanvasItem, at: Vector2, figure_scale: float, face_dir: float, hit: float) -> void:
+	func setup(node: CanvasItem, at: Vector2, figure_scale: float, face_dir: float, hit: float, swing: float = 0.0, swing_kind: String = "") -> void:
 		item = node
 		origin = at
 		scale = figure_scale
 		face = -1.0 if face_dir < 0.0 else 1.0
 		flash = hit
-		ox = 0.0
-		oy = 0.0
 		sx = face * figure_scale
 		sy = figure_scale
+		jab = sin(clampf(swing / 0.28, 0.0, 1.0) * PI * 0.5) if swing > 0.0 else 0.0
+		strike = swing_kind
+		var local_x := 0.0
+		var local_y := 0.0
+		rot = 0.0
+		if jab > 0.0:
+			if swing_kind == "shot":
+				local_x = -jab * 1.15
+				local_y = jab * 0.15
+				rot = -jab * 0.35
+			else:
+				local_x = jab * 2.0
+				local_y = -jab * 0.4
+				rot = jab * 0.55
+		ox = local_x * sx
+		oy = local_y * sy
 		stack.clear()
 
 	func pt(x: float, y: float) -> Vector2:
-		return origin + Vector2(ox + x * sx, oy + y * sy)
+		var lx := x
+		var ly := y
+		if rot != 0.0:
+			var c := cos(rot)
+			var s := sin(rot)
+			lx = x * c - y * s
+			ly = x * s + y * c
+		return origin + Vector2(ox + lx * sx, oy + ly * sy)
 
 	func lw(local_w: float) -> float:
 		return local_w * absf(sy)
@@ -475,6 +499,9 @@ class Pen:
 				horse(look, hex)
 			person(look, hex, mount != "")
 		pop()
+		if jab > 0.2 and strike != "shot":
+			var slash := PackedVector2Array([pt(1.0, 1.1), pt(3.2, -0.4), pt(5.6, -2.6)])
+			item.draw_polyline(slash, Color(1.0, 0.925, 0.77, 0.25 + jab * 0.6), lw(0.75), true)
 
 
 class Mark extends Control:

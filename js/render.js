@@ -336,7 +336,7 @@
       if (u.def.hero) scale *= 1.08;
       if (u.def.boss) scale *= 1.05;
       const face = u.team === 'ally' ? -1 : 1;
-      root.CastleFigures.draw(ctx, u.def, u.x, u.y, scale, face, u.hitFlash > 0 ? 0.62 : 0);
+      root.CastleFigures.draw(ctx, u.def, u.x, u.y, scale, face, u.hitFlash > 0 ? 0.62 : 0, u.swing, u.swingKind);
     }
   }
 

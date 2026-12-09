@@ -426,14 +426,32 @@
   }
 
   // face: 1 looks toward +x (the keep), -1 looks toward the western approach.
-  function draw(ctx, def, x, y, scale, face, flash) {
+  function draw(ctx, def, x, y, scale, face, flash, swing, swingKind) {
     if (!def || !known(def.id)) return false;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale((face < 0 ? -1 : 1) * scale, scale);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
+    const wind = swing > 0 ? Math.sin(Math.min(1, swing / 0.28) * Math.PI * 0.5) : 0;
+    if (wind > 0) {
+      if (swingKind === 'shot') {
+        ctx.translate(-wind * 1.15, wind * 0.15);
+        ctx.rotate(-wind * 0.35);
+      } else {
+        ctx.translate(wind * 2.0, -wind * 0.4);
+        ctx.rotate(wind * 0.55);
+      }
+    }
     paint(ctx, def, LOOK[def.id], flash || 0);
+    if (wind > 0.2 && swingKind !== 'shot') {
+      ctx.beginPath();
+      ctx.moveTo(1.0, 1.1);
+      ctx.quadraticCurveTo(3.2, -0.4, 5.6, -2.6);
+      ctx.strokeStyle = 'rgba(255, 236, 196, ' + (0.25 + wind * 0.6) + ')';
+      ctx.lineWidth = 0.75;
+      ctx.stroke();
+    }
     ctx.restore();
     return true;
   }
